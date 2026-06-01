@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Atlas — a map toward the life ahead</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap');
+:root{
+  --paper:#f6f1e7; --paper2:#efe7d6; --ink:#23201a; --ink-soft:#6b6357;
+  --teal:#1f6f6b; --amber:#d98a2b; --rust:#a3401a; --plum:#6b4673;
+  --line:#d9cfba; --card:#fffdf8; --shadow:rgba(40,32,16,.10);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:radial-gradient(120% 80% at 100% 0%, var(--paper2) 0%, transparent 55%), var(--paper);
+  color:var(--ink); font-family:'Newsreader',Georgia,serif; -webkit-font-smoothing:antialiased;}
+.wrap{max-width:920px;margin:0 auto;padding:0 28px 80px;}
+
+/* sticky nav */
+.nav{position:sticky;top:0;z-index:30;background:rgba(246,241,231,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+.nav-in{max-width:1200px;margin:0 auto;padding:10px 28px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.nav-mark{font-family:'Fraunces';font-weight:900;letter-spacing:.32em;font-size:12px;color:var(--teal);margin-right:6px;}
+.nav a{font-family:'Newsreader';font-size:13.5px;color:var(--ink-soft);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid transparent;cursor:pointer;}
+.nav a:hover{border-color:var(--line);color:var(--ink);}
+.nav a.shared{}.nav a.transfer{color:var(--teal);}.nav a.voc{color:var(--amber);}
+.nav .sp{flex:1;}
+.nav .send-mini{font-family:'Newsreader';font-size:13.5px;background:var(--teal);color:#fff;border:none;border-radius:999px;padding:6px 14px;cursor:pointer;}
+
+/* intro note */
+.intro-note{background:var(--paper2);border-bottom:2px solid var(--amber);padding:32px 0 0;margin-bottom:0;}
+.intro-note .in-body{max-width:920px;margin:0 auto;padding:0 28px;}
+.intro-note p{font-size:17px;line-height:1.7;color:#41392e;margin:0 0 16px;max-width:64ch;}
+.intro-note p:last-of-type{margin-bottom:0;}
+.in-sig{font-size:16px;color:var(--teal) !important;margin-top:20px !important;font-weight:600;}
+.in-dismiss{display:block;width:100%;margin-top:28px;padding:16px 28px;
+  background:var(--teal);border:none;color:#fff;font-family:'Newsreader';
+  font-size:16px;font-weight:500;cursor:pointer;text-align:center;letter-spacing:.01em;}
+.in-dismiss:hover{background:#185a57;}
+.intro-note.dismissed{display:none;}
+
+/* hero */
+.hero{padding:42px 0 8px;}.eyebrow{font-family:'Fraunces';font-weight:600;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);}
+h1{font-family:'Fraunces';font-weight:600;font-size:clamp(30px,5.4vw,46px);line-height:1.06;margin:14px 0 0;letter-spacing:-.01em;}
+h1 em{font-style:italic;font-weight:400;color:var(--teal);}
+.lede{font-size:18px;line-height:1.6;color:#41392e;max-width:60ch;margin:18px 0 0;}
+.j-body,.why p,.sec-box-d,.sub-desc,.ask p,.rung-t,.note-cap{max-width:72ch;}
+.small{font-size:14.5px;line-height:1.55;color:var(--ink-soft);margin:12px 0 0;}
+
+/* tracking disclosure */
+.track-bar{display:flex;align-items:flex-start;gap:12px;margin:20px 0 0;padding:12px 15px;background:#eef5f3;border:1px solid #cfe3df;border-radius:11px;}
+.track-bar p{margin:0;font-size:13px;line-height:1.5;color:#37534f;flex:1;}
+.track-toggle{flex-shrink:0;font-family:'Newsreader';font-size:13px;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:999px;padding:6px 13px;cursor:pointer;white-space:nowrap;}
+.track-toggle.off{background:transparent;color:var(--teal);}
+
+/* destination fields */
+.dfields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;}
+.dfields label{display:block;font-size:11.5px;letter-spacing:.05em;color:#bdb4a2;margin:0 0 6px;text-transform:uppercase;}
+.dfields textarea{width:100%;min-height:70px;resize:vertical;font-family:'Newsreader';font-size:15px;line-height:1.45;
+  color:var(--paper);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:11px 12px;}
+.dfields textarea::placeholder{color:#9a9182;}
+.dnote{font-size:13px;font-style:italic;margin-top:13px;}
+@media(max-width:560px){.dfields{grid-template-columns:1fr;}}
+
+/* focus summary */
+.focus{margin:14px 0 0;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:13px;}
+.focus .eyebrow{color:var(--teal);}
+.focus .sub{font-size:14px;color:var(--ink-soft);margin:0 0 12px;line-height:1.5;}
+.focus-list{list-style:none;margin:0;padding:0;}
+.focus-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45;cursor:pointer;}
+.focus-list li:first-child{border-top:none;}
+.focus-list .fi-dot{flex-shrink:0;width:9px;height:9px;border-radius:50%;margin-top:7px;}
+.focus-list .fi-dot.shared{background:var(--ink);}.focus-list .fi-dot.transfer{background:var(--teal);}.focus-list .fi-dot.voc{background:var(--amber);}
+.focus-list .fi-t b{font-weight:600;}
+.focus-list .fi-meta{font-size:12.5px;color:var(--ink-soft);}
+.focus-empty{font-size:14.5px;color:var(--ink-soft);font-style:italic;line-height:1.55;}
+.focus-done{margin-top:12px;font-size:13px;color:var(--teal);}
+
+/* agency spotlight */
+.thread{margin:24px 0 0;padding:14px 16px;border:1px solid var(--plum);border-radius:12px;background:#f3eef5;display:flex;align-items:center;gap:13px;flex-wrap:wrap;}
+.thread p{margin:0;font-size:14px;line-height:1.5;color:#4a3a52;flex:1;min-width:230px;}
+.thread b{font-weight:600;}
+.thread-toggle{flex-shrink:0;font-size:13.5px;color:var(--plum);background:none;border:1px solid var(--plum);border-radius:999px;padding:6px 13px;cursor:pointer;}
+.thread-toggle.on{background:var(--plum);color:#fff;}
+
+/* the map */
+.map{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px auto 0;
+  width:min(1200px, calc(100vw - 56px));
+  position:relative;left:50%;transform:translateX(-50%);}
+.map-box{border:1px solid var(--line);border-radius:14px;padding:19px 21px;cursor:pointer;background:var(--card);
+  border-top:4px solid var(--ink);transition:.18s;box-shadow:0 1px 0 var(--shadow);}
+.map-box:hover{transform:translateY(-2px);box-shadow:0 10px 24px -16px var(--shadow);}
+.map-box.dest{border-top-color:var(--amber);grid-column:1 / -1;background:#fdf3e3;}
+.map-box.shared{border-top-color:var(--ink);}
+.map-box.transfer{border-top-color:var(--teal);}
+.map-box.voc{border-top-color:var(--amber);}
+.map-box.work{border-top-color:var(--teal);background:linear-gradient(180deg,#fffdf8,#f3f7f2);}
+.mb-k{font-family:'Fraunces';font-weight:600;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);}
+.map-box.dest .mb-k{color:var(--amber);}
+.mb-t{font-family:'Fraunces';font-weight:600;font-size:19px;line-height:1.2;margin:6px 0 0;}
+.map-box.dest .mb-t{color:var(--ink);font-weight:600;font-style:italic;font-size:22px;}
+.mb-d{font-size:14px;line-height:1.45;color:var(--ink-soft);margin:8px 0 0;}
+.map-box.dest .mb-d{color:var(--ink-soft);}
+/* on wide screens, put all three across once there's room */
+@media(min-width:900px){
+  .map{grid-template-columns:1.4fr 1fr 1fr;}
+  .map-box.dest{grid-column:auto;}
+}
+@media(max-width:560px){.map{grid-template-columns:1fr;width:calc(100vw - 48px);}.map-box.dest{grid-column:auto;}}
+
+/* collapsible sections */
+.section{margin:18px 0 0;scroll-margin-top:58px;}
+.sec-box{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px 16px 42px;cursor:pointer;border-left:5px solid var(--ink);}
+.section#sec-transfer .sec-box{border-left-color:var(--teal);}
+.section#sec-voc .sec-box{border-left-color:var(--amber);}
+.section#sec-work .sec-box{border-left-color:var(--teal);}
+.section#dest .sec-box{border-left-color:var(--amber);}
+.sec-chev{position:absolute;left:16px;top:16px;color:var(--teal);font-size:22px;font-weight:300;line-height:1;transition:.2s;width:26px;text-align:center;}
+.section.open .sec-chev{transform:rotate(45deg);}
+.sec-tag{font-family:'Fraunces';font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:6px;color:#fff;display:inline-block;}
+.sec-tag.shared{background:var(--ink);} .sec-tag.transfer{background:var(--teal);} .sec-tag.voc{background:var(--amber);color:#3a2400;} .sec-tag.dest-tag{background:var(--amber);color:#3a2400;} .sec-tag.work{background:var(--teal);}
+.subgroup{margin:18px 0 0;padding:16px 0 0;border-top:2px dashed var(--line);}
+.subgroup:first-child{border-top:none;padding-top:6px;}
+.sub-head{margin-bottom:7px;}
+.sub-desc{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:0 0 4px;}
+.sub-desc b{color:var(--ink);font-weight:600;}
+.sec-t{font-family:'Fraunces';font-weight:600;font-size:20px;line-height:1.18;margin:9px 0 0;}
+.section#dest .sec-t{font-style:italic;font-weight:500;}
+.sec-box-d{font-size:14px;color:var(--ink-soft);margin:8px 0 0;line-height:1.5;}
+.sec-body{display:none;padding:4px 2px 0;}
+.section.open .sec-body{display:block;animation:fade .35s;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.dest-inner{background:#fdf3e3;border:1px solid #e8cfa0;border-radius:14px;padding:20px 22px;margin:12px 0 0;}
+.dest-inner .dest-lead{color:#6b4f1a;}
+.dest-inner .dfields label{color:#8a6830;}
+.dest-inner .dfields textarea{color:var(--ink);background:#fff8ee;border:1px solid #e0c48a;}
+.dest-inner .dfields textarea::placeholder{color:#b89a5a;}
+.dest-inner .dnote{color:#8a6830;}
+.dest-lead{font-size:15px;color:#cfc6b4;margin:0 0 4px;line-height:1.5;}
+.dest-inner .dnote{color:#a89f8e;}
+.focus-h{font-family:'Fraunces';font-weight:600;font-size:19px;margin:7px 0 2px;}
+
+/* cards (collapsed by default) */
+.j{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0 0;overflow:hidden;
+  box-shadow:0 1px 0 var(--shadow);transition:.2s;}
+.j.dim{opacity:.32;}
+.j-head{padding:15px 20px;border-left:5px solid var(--ink);cursor:pointer;position:relative;}
+.j.transfer .j-head{border-left-color:var(--teal);} .j.voc .j-head{border-left-color:var(--amber);}
+.j-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:5px;}
+.win{font-size:12.5px;color:var(--ink-soft);font-style:italic;}
+.dl{margin-left:auto;font-size:12px;font-weight:500;color:var(--rust);background:#fbe9dd;padding:2px 9px;border-radius:6px;}
+.agency-dot{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--plum);background:#f3eef5;border:1px solid #e0d2e6;padding:2px 8px;border-radius:999px;}
+.done-badge{font-size:11px;color:var(--teal);background:#eef5f0;border:1px solid #bfddc9;padding:2px 8px;border-radius:999px;}
+.j-title{font-family:'Fraunces';font-weight:600;font-size:18px;line-height:1.25;margin:0;padding-right:24px;}
+.j-oneline{font-size:14px;color:var(--ink-soft);margin:5px 0 0;line-height:1.45;}
+.j.open .j-oneline{display:none;}
+.chev{position:absolute;right:16px;top:14px;color:var(--teal);font-size:22px;font-weight:300;line-height:1;transition:.2s;width:26px;text-align:center;}
+.j.open .chev{transform:rotate(45deg);}
+.j-detail{display:none;}
+.j.open .j-detail{display:grid;grid-template-columns:1fr 280px;align-items:start;}
+.j-content{padding:4px 20px 18px;}
+.j-feedback{padding:16px 16px 18px;background:#f3f7f5;border-left:2px solid var(--teal);min-height:100%;}
+.fb-head{font-family:'Fraunces';font-weight:600;font-size:14px;color:var(--teal);margin:0 0 12px;}
+@media(max-width:720px){
+  .j.open .j-detail{grid-template-columns:1fr;}
+  .j-feedback{border-left:none;border-top:2px solid var(--teal);}
+}
+.why{margin:8px 0 14px;padding:11px 14px;background:var(--paper);border-radius:9px;border:1px solid var(--line);}
+.why-lbl{font-family:'Fraunces';font-weight:600;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);}
+.why p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#4a4234;font-style:italic;}
+.rlbl{font-family:'Fraunces';font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:4px 0 9px;}
+.rungs{list-style:none;margin:0 0 14px;padding:0;counter-reset:r;}
+.rung{position:relative;padding:10px 12px 10px 40px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--card);cursor:pointer;}
+.rung::before{counter-increment:r;content:counter(r);position:absolute;left:10px;top:10px;width:20px;height:20px;border-radius:50%;
+  border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--ink-soft);background:var(--paper);}
+.rung.done{background:#eef5f0;border-color:var(--teal);}
+.rung.done::before{background:var(--teal);border-color:var(--teal);color:#fff;content:"\2713";}
+.rung.cur{border-color:var(--amber);box-shadow:0 0 0 2px #f6e2c4;}
+.rung.ag{border-left:3px solid var(--plum);}
+.rung-t{font-size:15px;line-height:1.4;color:#33301a;}
+.rung.done .rung-t{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--line);}
+.rung-meta{font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.45;}
+.verify{margin:3px 0 13px;padding:10px 13px;border:1px dashed var(--rust);border-radius:9px;background:#fdf1ea;}
+.verify b{font-family:'Fraunces';font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);}
+.verify p{margin:5px 0 0;font-size:13.5px;line-height:1.5;color:#6b3a26;}
+.ask{margin:0 0 13px;padding:10px 13px;background:#eef5f3;border:1px solid #cfe3df;border-radius:9px;}
+.ask-lbl{font-family:'Fraunces';font-weight:600;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);}
+.ask p{margin:5px 0 0;font-size:13.5px;line-height:1.5;color:#37534f;}
+.fb{margin:0;}
+.fb-q{font-size:13.5px;color:var(--ink-soft);margin-bottom:8px;}
+.fit-btns{display:flex;gap:7px;flex-wrap:wrap;}
+.fit{font-family:'Newsreader';font-size:13.5px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:5px 12px;border-radius:999px;cursor:pointer;}
+.fit:hover{border-color:var(--ink-soft);}
+.fit.fits.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.fit.partial.active{background:var(--amber);border-color:var(--amber);color:#3a2400;}
+.fit.na.active{background:var(--ink-soft);border-color:var(--ink-soft);color:#fff;}
+.note-wrap{margin-top:13px;}
+.note-cap{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:7px;max-width:none;}
+.note{width:100%;min-height:62px;resize:vertical;font-family:'Newsreader';font-size:14.5px;line-height:1.5;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px;}
+.note:focus{outline:none;border-color:var(--teal);}
+.goal-echo{margin:6px 0 14px;padding:13px 15px;background:#23201a;color:var(--paper);border-radius:11px;position:relative;}
+.goal-echo.empty{background:var(--paper);color:var(--ink-soft);border:1px dashed var(--line);font-size:14px;line-height:1.5;font-style:italic;}
+.ge-lbl{font-family:'Fraunces';font-weight:600;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);}
+.ge-teen{font-family:'Fraunces';font-style:italic;font-size:18px;margin:7px 0 0;color:#fff;}
+.ge-parent{font-size:14px;margin:6px 0 0;color:#cfc6b4;}
+.link-btn{background:none;border:none;color:var(--teal);font-family:'Newsreader';font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0;}
+.goal-echo:not(.empty) .link-btn{position:absolute;top:13px;right:14px;color:#bdb4a2;}
+
+/* finish */
+.finish{margin:40px 0 0;padding-top:30px;border-top:2px solid var(--line);scroll-margin-top:60px;}
+.finish-q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0 0;}
+.finish-q .q{font-family:'Fraunces';font-weight:500;font-size:17px;margin:0 0 4px;}
+.finish-q .sub{font-size:13.5px;color:var(--ink-soft);margin:0 0 12px;}
+.scale{display:flex;gap:8px;flex-wrap:wrap;}
+.scale button{font-family:'Newsreader';font-size:14px;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:8px 14px;cursor:pointer;color:var(--ink);}
+.scale button.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+.btn{font-family:'Newsreader';font-size:15.5px;padding:11px 22px;border-radius:10px;cursor:pointer;border:1px solid var(--ink);}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff;}
+.btn.ghost{background:transparent;color:var(--ink);}
+.btn.big{font-size:16.5px;padding:13px 26px;}
+.foot{font-size:12.5px;line-height:1.55;color:var(--ink-soft);font-style:italic;max-width:62ch;margin:26px 0 0;}
+
+.modal{position:fixed;inset:0;background:rgba(35,32,26,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:22px;}
+.modal.on{display:flex;}
+.modal-box{background:var(--card);border-radius:14px;max-width:600px;width:100%;max-height:84vh;overflow:auto;padding:24px;}
+.modal-box h3{font-family:'Fraunces';font-weight:600;margin:0 0 8px;}
+.modal-box p{font-size:14.5px;color:var(--ink-soft);line-height:1.5;margin:0 0 14px;}
+.send-or{text-align:center;font-size:13px;color:var(--ink-soft);font-style:italic;margin:6px 0 10px;}
+.send-hint{font-size:13px;color:var(--teal);text-align:center;min-height:18px;font-style:italic;}
+.modal-actions{display:flex;gap:10px;margin-top:14px;justify-content:flex-end;}
+.saved{position:fixed;bottom:14px;left:14px;font-size:12px;color:var(--teal);font-style:italic;background:var(--card);border:1px solid var(--line);padding:5px 11px;border-radius:8px;opacity:0;transition:.3s;z-index:40;}
+.saved.on{opacity:1;}
+.to-map{position:fixed;bottom:18px;right:18px;z-index:45;font-family:'Newsreader';font-size:14px;
+  background:var(--ink);color:var(--paper);border:none;border-radius:999px;padding:10px 18px;cursor:pointer;
+  box-shadow:0 8px 24px -10px rgba(40,32,16,.5);opacity:0;pointer-events:none;transition:.25s;transform:translateY(8px);}
+.to-map.on{opacity:1;pointer-events:auto;transform:none;}
+</style>
+</head>
+<body>
+<div class="nav"><div class="nav-in">
+  <span class="nav-mark" onclick="scrollTop()" style="cursor:pointer" title="Back to the map">ATLAS</span>
+  <a onclick="openSection('dest')">Destination</a>
+  <a class="shared" onclick="openSection('sec-shared')">Groundwork</a>
+  <a class="work" onclick="openSection('sec-work')">Ways to work</a>
+  <span class="sp"></span>
+  <button class="send-mini" onclick="jump('finish')">Finish &amp; send</button>
+</div></div>
+
+<div class="wrap">
+
+<div class="intro-note" id="introNote">
+  <div class="in-body">
+    <p><em>Hi from Laura and Vinod. You may already know that we have been working for years to help our son through school and now to chart a path towards an independent life and employment. We are working on building an app that can help him and others like him map out their path.</em></p>
+    <p><em>We are still early in our journey and need your help. We need to make this useful to anyone on this journey not just our son. We are looking for your feedback on this prototype.</em></p>
+    <p><em>Go through as much or as little as you like. Inside each section there&rsquo;s a place to leave your reaction. When you&rsquo;re done, hit Send &mdash; your thoughts come straight to us.</em></p>
+    <p class="in-sig"><em>&mdash; Laura &amp; Vinod</em></p>
+  </div>
+  <button class="in-dismiss" onclick="dismissIntro()">Got it &mdash; take me to the map &darr;</button>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">A map toward the life ahead &middot; California &middot; autism</div>
+  <h1>One destination: a working,<br><em>independent adult life.</em></h1>
+  <p class="lede">A map of the years from high school toward employment and independence, for families of autistic teens in California. University and vocational training aren&rsquo;t separate destinations &mdash; they&rsquo;re tools for getting to work, and most families use some of each. Start wherever matters most to you.</p>
+
+  <div class="track-bar">
+    <p><b>A small note:</b> to learn what matters most to families, we quietly note which boxes you open first and spend time on. This stays on your device and is shared only when you send your feedback &mdash; never otherwise. You can turn it off anytime.</p>
+    <button class="track-toggle" id="trackBtn" onclick="toggleTrack()"></button>
+  </div>
+</div>
+
+<!-- THE MAP -->
+<div class="map" id="map">
+  <div class="map-box dest" onclick="openSection('dest')">
+    <span class="mb-k">Start here</span>
+    <h3 class="mb-t">In five years, I want my teen to be&hellip;</h3>
+    <p class="mb-d">Name where it&rsquo;s all heading &mdash; a job, a life, independence. Everything else serves this, and it can change.</p>
+  </div>
+  <div class="map-box shared" onclick="openSection('sec-shared')">
+    <span class="mb-k">The groundwork</span>
+    <h3 class="mb-t">What to do whatever the path</h3>
+    <p class="mb-d">Counts no matter how your teen gets to work &mdash; DOR, self-advocacy, accommodations.</p>
+  </div>
+  <div class="map-box work" onclick="openSection('sec-work')">
+    <span class="mb-k">The journey</span>
+    <h3 class="mb-t">Ways to get to work</h3>
+    <p class="mb-d">University, vocational training, or a blend &mdash; combinable routes to a real job, not either/or.</p>
+  </div>
+</div>
+
+<div class="thread">
+  <p><b>One thread runs through all of it:</b> self-advocacy &amp; agency &mdash; your teen&rsquo;s growing ability to understand themselves, ask for what they need, and steer their own direction. We mark those moments with a <span style="color:var(--plum)">&#9679;</span>.</p>
+  <button class="thread-toggle" id="threadBtn" onclick="toggleThread()">&#9679; Spotlight agency moments</button>
+</div>
+
+<!-- DESTINATION SECTION -->
+<div class="section" id="dest">
+  <div class="sec-box" onclick="toggleSection('dest',event)">
+    <span class="chev sec-chev">+</span>
+    <span class="sec-tag dest-tag">Start here</span>
+    <h3 class="sec-t">In five years, I want my teen to be&hellip;</h3>
+    <p class="sec-box-d">Where it&rsquo;s all heading &mdash; employment, independence, a life. Everything below serves whatever you put here.</p>
+  </div>
+  <div class="sec-body" id="body-dest">
+    <div class="dest-inner">
+      <p class="dest-lead">Finish the sentence &mdash; in your teen&rsquo;s words, then in yours. However far off or likely to change.</p>
+      <div class="dfields">
+        <div><label>&hellip;in my teen&rsquo;s own words</label>
+          <textarea id="goalTeen" placeholder="e.g. &ldquo;a mountain guide in Switzerland&rdquo;"></textarea></div>
+        <div><label>&hellip;how I&rsquo;d frame it (parent)</label>
+          <textarea id="goalParent" placeholder="e.g. outdoor work, geology interest &mdash; a ranger path could be a real route"></textarea></div>
+      </div>
+      <p class="dnote">This will change &mdash; maybe next year. That&rsquo;s expected, not failure.</p>
+    </div>
+    <div class="focus" id="focus">
+      <div class="eyebrow">This year&rsquo;s focus</div>
+      <h3 class="focus-h">To get there, here&rsquo;s where to focus next</h3>
+      <p class="sub">As you open the pieces below and mark the rungs you already do, the things you haven&rsquo;t yet surface here as your focus for the year ahead.</p>
+      <div id="focusBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOUNDATIONS -->
+<div class="section" id="sec-shared">
+  <div class="sec-box" onclick="toggleSection('sec-shared',event)">
+    <span class="chev sec-chev">+</span>
+    <span class="sec-tag shared">The groundwork</span>
+    <h3 class="sec-t">What to do whatever the path</h3>
+    <p class="sec-box-d">Groundwork that counts no matter how your teen gets to work: opening DOR early, the self-advocacy handoff, registering with DSPS, and weighing your options without hidden cost.</p>
+  </div>
+  <div class="sec-body" id="body-sec-shared"><div id="cards-shared"></div></div>
+</div>
+
+<!-- WAYS TO GET TO WORK (university + vocational, combinable) -->
+<div class="section" id="sec-work">
+  <div class="sec-box" onclick="toggleSection('sec-work',event)">
+    <span class="chev sec-chev">+</span>
+    <span class="sec-tag work">The journey to a job</span>
+    <h3 class="sec-t">Ways to get to work</h3>
+    <p class="sec-box-d">Employment is the destination; these are the means. University and vocational training are <b>combinable, not either/or</b> &mdash; vocational support can run alongside university, lead into it, or stand on its own. Most families use some of each.</p>
+  </div>
+  <div class="sec-body" id="body-sec-work">
+    <div class="subgroup">
+      <div class="sub-head"><span class="sec-tag transfer">University as a route</span></div>
+      <p class="sub-desc">University isn&rsquo;t the goal &mdash; it&rsquo;s one route to employment, when it fits. In California that often means a community college and the Transfer Admission Guarantee (TAG): what it is, the units, and the deadlines that sneak up.</p>
+      <div id="cards-transfer"></div>
+    </div>
+    <div class="subgroup">
+      <div class="sub-head"><span class="sec-tag voc">Vocational training &amp; supported work</span></div>
+      <p class="sub-desc">A more direct route to a job &mdash; or a step that can run alongside university &mdash; with Department of Rehabilitation support: finding the fundable step toward the bigger goal, supported programs, and the workplace skills a job rests on.</p>
+      <div id="cards-voc"></div>
+    </div>
+  </div>
+</div>
+
+<div class="finish" id="finish">
+  <div class="eyebrow">When you&rsquo;re ready</div>
+  <h3 style="font-family:'Fraunces';font-weight:600;font-size:26px;margin:8px 0 0">How did this land for you?</h3>
+  <p class="small">Three quick gut-checks &mdash; optional, like everything else. Then send it back.</p>
+  <div class="finish-q">
+    <p class="q">Did this feel like relief, or like more homework?</p>
+    <p class="sub">The honest answer is the useful one.</p>
+    <div class="scale" data-fq="relief">
+      <button onclick="setFin('relief','relief')">Relief &mdash; this helps</button>
+      <button onclick="setFin('relief','neutral')">In between</button>
+      <button onclick="setFin('relief','homework')">More homework</button>
+    </div>
+  </div>
+  <div class="finish-q">
+    <p class="q">Would you come back to this?</p>
+    <p class="sub">Be blunt.</p>
+    <div class="scale" data-fq="return">
+      <button onclick="setFin('return','yes')">Yes, I&rsquo;d use it</button>
+      <button onclick="setFin('return','maybe')">Maybe</button>
+      <button onclick="setFin('return','no')">No</button>
+    </div>
+  </div>
+  <div class="finish-q">
+    <p class="q">The one thing this got most wrong &mdash; or most missed &mdash; for your family?</p>
+    <textarea class="note" style="display:block;margin-top:4px" id="finOpen" placeholder="In your own words&hellip; (often the most valuable box on the page)"></textarea>
+  </div>
+  <div style="margin-top:24px"><button class="btn teal big" onclick="openSend()">&#9993; Send my feedback</button></div>
+  <p class="foot" id="foot"></p>
+</div>
+
+</div>
+<div class="saved" id="saved">saved</div>
+
+<div class="modal" id="modal"><div class="modal-box">
+  <h3>Send your feedback to Othenon</h3>
+  <p>Thank you for going through this. Tap below &mdash; it opens your email with everything filled in. Just press send.</p>
+  <div>
+    <button class="btn teal big" style="display:block;width:100%;margin-bottom:10px" id="emailBtn">&#9993; Open my email &mdash; it&rsquo;s already written</button>
+    <div class="send-or">or, if that didn&rsquo;t open your email&hellip;</div>
+    <button class="btn ghost" style="display:block;width:100%" id="copyBtn">&#10697; Copy my feedback, then paste it into a text or email</button>
+    <div class="send-hint" id="sendHint"></div>
+  </div>
+  <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Close</button></div>
+</div></div>
+
+<script>
+const FEEDBACK_EMAIL="datastat11@gmail.com";
+const ROADLBL={shared:"Groundwork",transfer:"University route",voc:"Vocational route"};
+const JOURNEYS=[
+ {id:"dor-intake",ask:"We ask because we're not sure how many families know DOR can help this early. If this is news to you — or old news — both tell us something.",road:"shared",win:"Now — first months",dl:null,ag:false,
+  title:"Open the door to DOR — before you need it",
+  body:"Get a Department of Rehabilitation case opened and a counselor assigned early. DOR can fund support on either route — university or vocational, but the intake queue is the real bottleneck.",
+  why:"Families who wait until they 'need' DOR find the wait itself is the obstacle. Opening the case is the journey; using it comes later.",
+  rungs:[
+   {t:"Find out if a DOR case already exists or needs opening",m:"Support: school transition staff often know",ag:false},
+   {t:"Submit the DOR application / request intake",m:"Support: ask DSPS or school to help with paperwork",ag:false},
+   {t:"Get a counselor assigned and have a first conversation",m:"Let your teen speak where they can",ag:true},
+   {t:"Understand what 'employment barrier' means for eligibility",m:"This is the lens DOR uses — not the goal itself",ag:false}],
+  verify:"Whether your teen qualifies, and for what, is DOR's determination — not something this tool can promise. Bring the question to the counselor."},
+ {id:"self-advocacy",ask:"We ask because we suspect this handoff is the hardest, least-supported part. Your reaction tells us whether the rungs match how it really unfolds.",road:"shared",win:"Across years (ongoing)",dl:null,ag:true,
+  title:"The self-advocacy handoff — by degrees, not a switch",
+  body:"In K-12 you advocate for your teen. As an adult, they ask for their own accommodations. This transition takes years — find your teen's current rung and climb one at a time.",
+  why:"You can't flip self-advocacy on. Asked to improvise in real time, an autistic teen often freezes — not from unwillingness but from no scaffold. The supports remove the improvisation.",
+  rungs:[
+   {t:"Teen can name one accommodation they use and why — you in the room",m:"Support: practice the sentence beforehand, written down",ag:true},
+   {t:"Teen sits in on a meeting about them and says one thing",m:"You model first, then hand over one piece",ag:true},
+   {t:"Teen makes a request (e.g. to DSPS) with a prepared script",m:"Support: a template they adapt, not a blank page",ag:true},
+   {t:"Teen runs a conversation, you present but silent",m:"Be there, don't speak — debrief after",ag:true},
+   {t:"Teen handles a request start to finish, tells you after",m:"The top rung — reached over years, not weeks",ag:true}],
+  verify:null},
+ {id:"dsps",ask:"We ask because we want to know if the 'nobody hands it to you' reality lands — or if your college worked differently.",road:"shared",win:"Early at the community college",dl:null,ag:true,
+  title:"Register with DSPS — it's opt-in, and a journey of its own",
+  body:"Disabled Student Programs and Services is student-initiated. The IEP no longer applies; the student brings their own documentation and meets with DSPS to set accommodations. Nobody hands this to you.",
+  why:"A student who doesn't register has no accommodations, full stop — regardless of K-12 history. And each step here is its own small task a teen may need support to complete.",
+  rungs:[
+   {t:"Locate the DSPS office and how to contact it",m:"Do this together the first time",ag:false},
+   {t:"Gather the documentation DSPS requires",m:"Not the IEP — ask what they accept",ag:false},
+   {t:"Make and attend the intake appointment",m:"Let the teen lead the conversation if able",ag:true},
+   {t:"Agree accommodations and learn to invoke them each term",m:"They don't auto-renew — this recurs",ag:true}],
+  verify:null},
+ {id:"goal-ladder",ask:"We ask because this card came straight from a parent who told us the original was too vague. We want to know if the fix works for you too.",road:"shared",win:"First months, revisited yearly",dl:null,ag:true,
+  title:"Backward-chain from the dream to this year's rung",
+  body:"A big goal ('mountain guide', 'ranger') isn't acted on directly. Work backward: what would have to be true in 12 months for it to stay alive? What's the nearest concrete step from where your teen is now?",
+  why:"'Define a good life' is too abstract to act on. A real aspiration the teen owns, broken into the next reachable rung, is what moves. And the goal may change next year — that's iteration, not failure.",
+  rungs:[
+   {t:"Write the teen's goal at the top (the destination stage)",m:"Their words first, your framing second",ag:true},
+   {t:"Name 2-3 intermediate roles that point toward it",m:"e.g. ranger path: parks volunteer to seasonal field aide",ag:false},
+   {t:"Pick what 'one year from now' looks like if the goal holds",m:"Concrete enough to check against in 12 months",ag:false},
+   {t:"Choose the single nearest step from today",m:"Make it small enough to actually start",ag:false},
+   {t:"Set a date to revisit — the goal is allowed to move",m:"Treat revision as normal, with the teen leading",ag:true}],
+  verify:null},
+ {id:"tag-learn",ask:"We ask because a parent told us TAG is invisible to most families. If you'd never heard of it — or know it cold — that calibrates how much teaching this needs.",road:"transfer",win:"As early as possible",dl:null,ag:false,
+  title:"First, understand what TAG even is",
+  body:"The UC Transfer Admission Guarantee lets a California community college student lock in admission to one participating UC by meeting set conditions. Most parents — inside the autism community and out — have never heard of it. Learning it is step one.",
+  why:"TAG is unknown to most families. A 'track your units' reminder is useless to someone who doesn't know TAG exists. Education comes before the application steps.",
+  rungs:[
+   {t:"Learn what TAG guarantees and what it asks in return",m:"It's a formal agreement, not just an application",ag:false},
+   {t:"Learn which 6 UCs participate — and that Berkeley, UCLA, San Diego do NOT",m:"The three most-wanted campuses are out",ag:false},
+   {t:"Learn you can TAG to only ONE campus",m:"Choosing the campus is its own decision",ag:false},
+   {t:"Learn the two-filing trap: TAG is NOT the UC application",m:"You must file both — see the next cards",ag:false},
+   {t:"Find the campus's TAG matrix and a counselor to walk it with you",m:"Support: community college transfer center",ag:false}],
+  verify:"TAG rules and dates change year to year and vary by campus and major. Confirm current requirements with a transfer/DSPS counselor before relying on them."},
+ {id:"tag-units",ask:"We ask because we're guessing at how families track this. If the rungs are naive or missing steps, you'll see it faster than we will.",road:"transfer",win:"Over multiple terms",dl:null,ag:false,
+  title:"Build the units — a slow climb you can't cram",
+  body:"TAG needs ~30 UC-transferable semester units before applying and 60 (junior standing) by the spring before transfer, with required major-prep done at minimum grades.",
+  why:"Units accumulate term by term. Falling behind early quietly forecloses the September window two years out — by the time it's visible, it's too late.",
+  rungs:[
+   {t:"Find which courses are UC-transferable at your college",m:"Support: ASSIST + a counselor",ag:false},
+   {t:"Map the major-prep courses and their minimum grades",m:"Major on TAG must match the UC application",ag:false},
+   {t:"Plan the term-by-term sequence to hit 30, then 60",m:"Pace matters more than speed for an autistic student",ag:false},
+   {t:"Check progress each term against the plan",m:"A gentle recurring check-in",ag:false}],
+  verify:"Exact unit counts and major-prep lists vary by campus and year. Verify against the current TAG matrix with a counselor."},
+ {id:"tag-file",ask:"We ask because deadlines are where families get hurt. We want to know if this one is clear enough to act on.",road:"transfer",win:"September window",dl:"Sept 1-30",ag:false,
+  title:"File the TAG application (Sept 1-30)",
+  body:"Submit through the UC Transfer Admission Planner (UC TAP) in the September window for the following fall. (A separate May 1-31 window exists for spring admission.)",
+  why:"A hard deadline among many soft ones. Miss it and the guarantee is gone for that cycle — you drop to regular admission with no guarantee.",
+  rungs:[
+   {t:"Create / complete the UC TAP profile in advance",m:"Don't start this on Sept 29",ag:false},
+   {t:"Enter all coursework and grades exactly as on transcripts",m:"A counselor can review before you submit",ag:false},
+   {t:"Submit within the window",m:"Set a reminder weeks ahead",ag:false}],
+  verify:"Dates shift year to year. Confirm the current window before relying on it."},
+ {id:"tag-app",ask:"We ask because the two-filing trap catches people. We want to know if naming it here actually prevents the mistake.",road:"transfer",win:"Oct-Dec window",dl:"Oct 1 - Dec 1",ag:false,
+  title:"File the regular UC application too (Oct 1-Dec 1)",
+  body:"Filing the TAG does NOT replace the UC application. Every TAG student must also submit a full UC application in the fall window, for the same major.",
+  why:"The most common fatal error: families believe the TAG was the application. It wasn't. Two separate filings, same major.",
+  rungs:[
+   {t:"Confirm the major matches the TAG exactly",m:"Mismatch can void the guarantee",ag:false},
+   {t:"Complete the UC application in the Oct-Dec window",m:"Counselor review helps",ag:false},
+   {t:"Submit the Transfer Academic Update (TAU) when asked",m:"Usually by late January — watch for the request",ag:false}],
+  verify:"Windows and follow-up steps change. Verify current dates with a counselor."},
+ {id:"voc-goal",ask:"We ask because a parent told us 'define the goal' was wrong — it should backward-chain from the teen's real dream. Does this version fit your family?",road:"voc",win:"First months",dl:null,ag:false,
+  title:"Find the fundable rung toward the goal — with DOR",
+  body:"The vocational road works backward from a concrete, near-term employment goal that's achievable soon and points toward the bigger dream. The question isn't 'will DOR fund ranger' — it's 'what's the nearest fundable role that leads there'.",
+  why:"A goal like ranger is reached through intermediate jobs, each possibly fundable on its own terms. DOR authorizes against concrete near-term goals, not aspirations.",
+  rungs:[
+   {t:"List intermediate roles between today and the dream",m:"e.g. parks/outdoor entry roles toward ranger",ag:false},
+   {t:"Pick the nearest one that's plausibly fundable + achievable soon",m:"Achievable inside a program's window",ag:false},
+   {t:"Bring it to the DOR counselor as a proposed employment goal",m:"Framed as: does this fit an IPE?",ag:true},
+   {t:"Shape the Individualized Plan for Employment (IPE) around it",m:"This is what unlocks DOR-funded support",ag:false}],
+  verify:"Whether DOR will fund any particular intermediate goal turns on your counselor, the eligibility determination, and the IPE. This tool can't tell you yes — your counselor can. Bring the ladder to that conversation."},
+ {id:"voc-program",ask:"We ask because we don't know how findable these programs are for families outside the ones we know. Your experience fills that gap.",road:"voc",win:"First half-year",dl:null,ag:false,
+  title:"Find the supported program — and get in",
+  body:"Programs like College 2 Career offer intensive educational and vocational support for students with autism or intellectual disabilities, usually tied to DOR support and run over multiple years.",
+  why:"Postsecondary experience dramatically raises employment odds — but only if you're in the program. These have intake cycles and capacity limits, so timing matters.",
+  rungs:[
+   {t:"Identify programs at reachable colleges (C2C and equivalents)",m:"DSPS and DOR both know the local landscape",ag:false},
+   {t:"Learn each program's intake cycle and eligibility",m:"Capacity is limited — apply early",ag:false},
+   {t:"Align the program with the DOR employment goal",m:"They should reinforce each other",ag:false},
+   {t:"Complete the application / intake",m:"Help with logistics; teen leads where able",ag:true}],
+  verify:"Program eligibility and DOR ties vary. Confirm with the program and your DOR counselor."},
+ {id:"work-skills",ask:"We ask because this card is new and we wrote it ourselves — we most want to know if the framing respects your teen rather than treating them as a problem to fix.",road:"voc",win:"Building before, and during, first jobs",dl:null,ag:true,
+  title:"The workplace skills a job actually rests on",
+  body:"Getting hired is not the finish line — keeping and growing in a job is. For autistic adults the make-or-break is rarely the technical work; it's navigating disclosure, asking for accommodations, and the unwritten social rules of a workplace. These are learnable, and worth building before the first job, not after a crisis.",
+  why:"This is what 'social skills' really means here — not fixing the teen, but equipping them with the agency to navigate a workplace built for neurotypical defaults. Underemployment among autistic adults is driven far more by these barriers than by ability.",
+  rungs:[
+   {t:"Decide, deliberately, whether and when to disclose — there's no single right answer",m:"A personal call; practice the wording for each setting",ag:true},
+   {t:"Name the accommodations that would help (sensory, communication, executive-function)",m:"Frame as how they help you do the job well",ag:true},
+   {t:"Practice requesting an accommodation, in plain language",m:"Support: rehearse with a script before the real ask",ag:true},
+   {t:"Learn the workplace's unwritten rules — breaks, asking for help, who to go to",m:"A mentor or job coach can name the invisible ones",ag:true},
+   {t:"Build a check-in habit — a person or routine to flag when something isn't working",m:"Self-monitoring is a skill, not a given",ag:true}],
+  verify:"Disclosure has real legal and personal dimensions (ADA rights, but also stigma). A DOR counselor, job coach, or supported-employment program can help your teen think it through — this tool only flags that it's a deliberate decision, not a default."},
+ {id:"keep-open",ask:"We ask because 'use a bit of each' is easy to say, and we're unsure families feel the real cost of overlapping prep. Do you?",road:"shared",win:"Throughout — revisited",dl:null,ag:false,
+  title:"Blend the routes — and see what the prep actually costs",
+  body:"University and vocational training aren't a fork; you can use both. But the prep isn't fully shared: some university steps (specific units, GPA) don't advance the vocational route, and vice versa. Blending is right for many families — just go in seeing where the effort doubles and where it overlaps.",
+  why:"The honest middle. 'Use some of each' sounds free; it isn't. The point isn't to force a single route — it's to make the overlapping (and non-overlapping) prep visible so a year of effort isn't quietly spent twice.",
+  rungs:[
+   {t:"List what prep serves university only, vocational only, or both",m:"The 'both' items are your safest early investments",ag:false},
+   {t:"Name where blending doubles the effort — units, time, program slots",m:"Be concrete — that's where time quietly leaks",ag:false},
+   {t:"Set a checkpoint to revisit the mix as the teen grows",m:"Abilities and goals change — so should the blend",ag:true}],
+  verify:null}
+];
+const FIT={fits:"Fits us",partial:"Doesn't fit",na:"Not relevant"};
+const PRELOAD={
+ marks:{"dor-intake":"fits","self-advocacy":"fits","dsps":"fits","goal-ladder":"partial",
+   "tag-learn":"fits","tag-units":"fits","tag-file":"fits","tag-app":"fits",
+   "voc-goal":"partial","voc-program":"fits","keep-open":"fits"},
+ notes:{
+   "goal-ladder":"Too vague/undefined for an autistic teen as written. Should be filled by teen (or parent WITH teen's input) and backward-chained from the teen's own goal — my son wants to be a mountain guide in Switzerland; work backward to this year's goals. Next year the goal may change, and that's fine.",
+   "self-advocacy":"Fits, but unrealistic to flip on. Transitional period — needs small steps, the supports the teen needs, and what parents do to help them become self-advocates.",
+   "dsps":"Fits — but each step is a journey in itself. The student gets there eventually; lay out the steps within, traveled with parent + supports.",
+   "tag-learn":"Big one. TAG is unknown to most parents, even outside the disabled community. Needs an education component plus a step-by-step guide to applying — not just a units reminder.",
+   "voc-goal":"Doesn't fit as defined. Are there intermediate job options toward the final goal? My son is interested in becoming a ranger and in geology — what interim employment goals can DOR help with that lead there?"},
+ goalTeen:"",goalParent:"",rungs:{},current:{},fin:{},finOpen:"",_open:{},_thread:false,_sent:false,track:true,_log:[]};
+const KEY="atlas_v5_state";
+let S=load();
+function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(PRELOAD));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));flash();}catch(e){}}
+var svT;function flash(){var e=document.getElementById('saved');if(!e)return;e.classList.add('on');clearTimeout(svT);svT=setTimeout(function(){e.classList.remove('on');},800);}
+
+function logEvent(type,id){if(!S.track)return;S._log=S._log||[];S._log.push({t:type,id:id,ts:Date.now()});if(S._log.length>500)S._log.shift();}
+
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function jump(id){var el=document.getElementById(id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});}}
+function scrollTop(){window.scrollTo({top:0,behavior:'smooth'});}
+function dismissIntro(){S._introDismissed=true;save();document.getElementById('introNote').classList.add('dismissed');setTimeout(function(){jump('map');},80);}
+function watchScroll(){
+  var map=document.getElementById('map'),btn=document.getElementById('toMap');
+  if(!map||!btn)return;
+  function upd(){var past=(window.scrollY||window.pageYOffset)>(map.offsetTop+map.offsetHeight);btn.classList.toggle('on',past);}
+  window.addEventListener('scroll',upd,{passive:true});upd();
+}
+function applySectionOpen(){['dest','sec-shared','sec-work'].forEach(function(id){
+  var s=document.getElementById(id);if(s)s.classList.toggle('open',!!(S._secopen&&S._secopen[id]));});}
+function toggleSection(id,e){if(e)e.stopPropagation();S._secopen=S._secopen||{};
+  var wasOpen=!!S._secopen[id];S._secopen[id]=!wasOpen;
+  if(!wasOpen){ // opening
+    if(!S._firstSection){S._firstSection=id;}
+    logEvent('open-section',id);
+  }
+  save();applySectionOpen();}
+function openSection(id){S._secopen=S._secopen||{};
+  if(!S._secopen[id]){S._secopen[id]=true;if(!S._firstSection){S._firstSection=id;}logEvent('open-section',id);save();applySectionOpen();}
+  setTimeout(function(){jump(id);},50);}
+
+function rungDone(j){var rg=S.rungs[j.id]||{};var d=0;j.rungs.forEach(function(r,i){if(rg[i]==="done")d++;});return d;}
+function allDone(j){return rungDone(j)===j.rungs.length;}
+
+function goalEchoHTML(){
+  var t=(S.goalTeen||"").trim(),p=(S.goalParent||"").trim();
+  if(!t&&!p) return '<div class="goal-echo empty">You haven\'t named the destination yet. <button class="link-btn" onclick="openSection(\'dest\')">Go set it &rarr;</button> Once you do, your teen\'s goal anchors this ladder.</div>';
+  return '<div class="goal-echo"><span class="ge-lbl">The destination this ladder climbs toward</span>'+
+    (t?'<p class="ge-teen">&ldquo;'+esc(t)+'&rdquo;</p>':'')+
+    (p?'<p class="ge-parent">'+esc(p)+'</p>':'')+
+    '<button class="link-btn" onclick="openSection(\'dest\')">edit</button></div>';
+}
+
+function cardHTML(j){
+  var mark=S.marks[j.id]||"",open=!!(S._open&&S._open[j.id]);
+  var rg=S.rungs[j.id]||{},cur=S.current[j.id];
+  var dim=S._thread&&!j.ag&&!j.rungs.some(function(r){return r.ag;});
+  var done=allDone(j),partial=rungDone(j);
+  var rungsHTML=j.rungs.map(function(r,i){
+    var rd=rg[i]==="done",isCur=cur===i,showAg=r.ag;
+    return '<li class="rung '+(rd?'done':'')+' '+(isCur?'cur':'')+' '+(showAg?'ag':'')+'" onclick="cycleRung(\''+j.id+'\','+i+',event)">'+
+      '<div class="rung-t">'+esc(r.t)+(showAg?' <span style="color:var(--plum)">&#9679;</span>':'')+'</div>'+
+      (r.m?'<div class="rung-meta">'+esc(r.m)+'</div>':'')+'</li>';
+  }).join('');
+  return '<article class="j '+j.road+' '+(open?'open':'')+' '+(dim?'dim':'')+'" id="card-'+j.id+'">'+
+   '<div class="j-head" onclick="toggle(\''+j.id+'\')">'+
+     '<span class="chev">+</span>'+
+     '<div class="j-top">'+
+       '<span class="win">'+esc(j.win)+'</span>'+
+       (j.ag?'<span class="agency-dot">&#9679; builds agency</span>':'')+
+       (done?'<span class="done-badge">&#10003; all done</span>':(partial?'<span class="done-badge">'+partial+'/'+j.rungs.length+'</span>':''))+
+       (j.dl?'<span class="dl">&#9873; '+esc(j.dl)+'</span>':'')+
+     '</div>'+
+     '<h3 class="j-title">'+esc(j.title)+'</h3>'+
+     '<p class="j-oneline">'+esc(j.body)+'</p>'+
+   '</div>'+
+   '<div class="j-detail">'+
+     '<div class="j-content">'+
+       (j.id==="goal-ladder"?goalEchoHTML():"")+
+       '<div class="why"><span class="why-lbl">Why it matters</span><p>'+esc(j.why)+'</p></div>'+
+       '<div class="rlbl">The steps &mdash; tap once for &ldquo;where we are&rdquo;, twice for &ldquo;already do this&rdquo;</div>'+
+       '<ul class="rungs">'+rungsHTML+'</ul>'+
+       (j.verify?'<div class="verify"><b>Verify with a counselor</b><p>'+esc(j.verify)+'</p></div>':'')+
+     '</div>'+
+     '<div class="j-feedback">'+
+       '<p class="fb-head">Your reaction</p>'+
+       (j.ask?'<div class="ask"><span class="ask-lbl">Why we ask</span><p>'+esc(j.ask)+'</p></div>':'')+
+       '<div class="fb"><div class="fb-q">Does this fit your family?</div>'+
+       '<div class="fit-btns">'+['fits','partial','na'].map(function(k){return '<button class="fit '+k+' '+(mark===k?'active':'')+'" onclick="setMark(\''+j.id+'\',\''+k+'\')">'+FIT[k]+'</button>';}).join('')+'</div>'+
+       '<div class="note-wrap"><label class="note-cap">Tell us more &mdash; what fits, what doesn\'t, what\'s missing?</label>'+
+       '<textarea class="note" oninput="setNote(\''+j.id+'\',this.value)" placeholder="Your experience, in your own words&hellip;">'+esc(S.notes[j.id]||"")+'</textarea></div>'+
+       '</div>'+
+     '</div>'+
+   '</div></article>';
+}
+
+function renderSections(){
+  ['shared','transfer','voc'].forEach(function(road){
+    var el=document.getElementById('cards-'+road);
+    if(el)el.innerHTML=JOURNEYS.filter(function(j){return j.road===road;}).map(cardHTML).join('');
+  });
+  renderFocus();
+}
+
+function renderFocus(){
+  var body=document.getElementById('focusBody');if(!body)return;
+  // focus = journeys not fully done, ranked: started-but-incomplete first, then untouched; shared before road-specific
+  var pending=JOURNEYS.filter(function(j){return !allDone(j);});
+  var doneCount=JOURNEYS.length-pending.length;
+  pending.sort(function(a,b){
+    var pa=rungDone(a)>0?0:1, pb=rungDone(b)>0?0:1;
+    if(pa!==pb)return pa-pb;
+    var ord={shared:0,transfer:1,voc:2};
+    return ord[a.road]-ord[b.road];
+  });
+  var top=pending.slice(0,5);
+  if(top.length===0){
+    body.innerHTML='<p class="focus-empty">You&rsquo;ve marked every piece as done &mdash; remarkable. When circumstances change, come back and re-open whatever needs revisiting.</p>';
+    return;
+  }
+  var html='<ul class="focus-list">'+top.map(function(j){
+    var pd=rungDone(j);
+    return '<li onclick="openAndJump(\''+j.id+'\')"><span class="fi-dot '+j.road+'"></span>'+
+      '<span class="fi-t"><b>'+esc(j.title)+'</b>'+(pd>0?' <span class="fi-meta">&mdash; '+pd+'/'+j.rungs.length+' rungs done, keep going</span>':' <span class="fi-meta">&mdash; not started</span>')+'</span></li>';
+  }).join('')+'</ul>';
+  if(doneCount>0)html+='<p class="focus-done">&#10003; '+doneCount+' piece'+(doneCount>1?'s':'')+' already handled &mdash; nicely done. We&rsquo;ll surface the next set as you go.</p>';
+  body.innerHTML=html;
+}
+
+function openAndJump(id){S._open=S._open||{};S._open[id]=true;logEvent('open',id);save();renderSections();setTimeout(function(){jump('card-'+id);},60);}
+function toggle(id){S._open=S._open||{};S._open[id]=!S._open[id];if(S._open[id])logEvent('open',id);save();renderSections();}
+function setMark(id,k){S.marks[id]=(S.marks[id]===k)?"":k;logEvent('fit',id);save();renderSections();}
+function setNote(id,v){S.notes[id]=v;}
+function cycleRung(id,i,e){e.stopPropagation();S.rungs[id]=S.rungs[id]||{};var st=S.rungs[id][i];
+  if(S.current[id]!==i&&st!=="done"){S.current[id]=i;}
+  else if(S.current[id]===i&&st!=="done"){S.rungs[id][i]="done";S.current[id]=undefined;logEvent('rung-done',id);}
+  else{S.rungs[id][i]=undefined;}save();renderSections();}
+function toggleThread(){S._thread=!S._thread;save();var b=document.getElementById('threadBtn');if(b)b.classList.toggle('on',S._thread);renderSections();}
+function toggleTrack(){S.track=!S.track;save();paintTrack();}
+function paintTrack(){var b=document.getElementById('trackBtn');if(!b)return;b.textContent=S.track?'\u2713 Allow \u2014 tap to turn off':'Turned off \u2014 tap to allow';b.classList.toggle('off',!S.track);}
+function setFin(q,v){S.fin=S.fin||{};S.fin[q]=(S.fin[q]===v)?"":v;save();
+  document.querySelectorAll('[data-fq="'+q+'"] button').forEach(function(b){b.classList.remove('on');});
+  if(S.fin[q]){var map={relief:["relief","neutral","homework"],return:["yes","maybe","no"]}[q];var idx=map.indexOf(v);
+    if(idx>-1){var bs=document.querySelectorAll('[data-fq="'+q+'"] button');if(bs[idx])bs[idx].classList.add('on');}}}
+
+function openSend(){logEvent('open-send','');document.getElementById('modal').classList.add('on');
+  document.getElementById('emailBtn').onclick=doEmail;document.getElementById('copyBtn').onclick=doCopy;
+  document.getElementById('sendHint').textContent="";}
+function closeModal(){document.getElementById('modal').classList.remove('on');}
+function trackSummary(){
+  if(!S.track||!S._log||!S._log.length)return "  (tracking off or no activity recorded)";
+  var secName={dest:"In five years (destination)","sec-shared":"What to do whatever the path","sec-work":"Ways to get to work"};
+  var secOrder=[];var seen={};
+  S._log.forEach(function(e){if(e.t==='open-section'&&!seen[e.id]){seen[e.id]=1;secOrder.push(e.id);}});
+  var cardOpens={},cardOrder=[];
+  S._log.forEach(function(e){if(e.t==='open'){if(!cardOpens[e.id]){cardOpens[e.id]=0;cardOrder.push(e.id);}cardOpens[e.id]++;}});
+  var NL=String.fromCharCode(10);
+  var out="  FIRST box they opened: "+(S._firstSection?(secName[S._firstSection]||S._firstSection):"none")+"  <- what mattered most";
+  out+=NL+"  Boxes opened, in order: "+(secOrder.map(function(id){return secName[id]||id;}).join(" > ")||"none");
+  var cardLines=cardOrder.map(function(id){var j=JOURNEYS.filter(function(x){return x.id===id;})[0];return "    - "+(j?j.title:id)+" (x"+cardOpens[id]+")";});
+  out+=NL+"  Cards opened, in order:"+NL+(cardLines.join(NL)||"    none");
+  return out;
+}
+function buildExport(){
+  var NL=String.fromCharCode(10);var L=[];
+  L.push("ATLAS \u2014 feedback exported "+new Date().toLocaleString());L.push("");
+  L.push("WHAT MY TEEN IS REACHING FOR (their words): "+(S.goalTeen||"-"));
+  L.push("HOW I'D FRAME IT (parent): "+(S.goalParent||"-"));L.push("");
+  L.push("GUT-CHECK:");
+  L.push("  Relief vs homework: "+((S.fin&&S.fin.relief)||"-"));
+  L.push("  Would return: "+((S.fin&&S.fin.return)||"-"));
+  L.push("  Most wrong/missed: "+((S.finOpen&&S.finOpen.trim())||"-"));L.push("");
+  JOURNEYS.forEach(function(j,n){var m=S.marks[j.id];var fit=m?FIT[m]:"not marked";
+    L.push((n+1)+". ["+ROADLBL[j.road]+"] "+j.title+"  ["+fit+"]");
+    var rg=S.rungs[j.id]||{},cur=S.current[j.id];
+    j.rungs.forEach(function(r,i){var st=rg[i]==="done"?"[already do]":(cur===i?"[where we are]":"[ ]");L.push("   "+st+" "+r.t);});
+    if(S.notes[j.id]&&S.notes[j.id].trim())L.push("   MY NOTE: "+S.notes[j.id].trim());
+    L.push("");});
+  L.push("HOW THEY MOVED THROUGH IT:");
+  L.push(trackSummary());L.push("");
+  L.push("---- (technical block \u2014 please leave in; lets Othenon reload your work) ----");
+  L.push("ATLAS_JSON="+JSON.stringify({marks:S.marks,notes:S.notes,rungs:S.rungs,current:S.current,goalTeen:S.goalTeen,goalParent:S.goalParent,fin:S.fin,finOpen:S.finOpen,track:S.track,log:S._log,firstSection:S._firstSection}));
+  return L.join(NL);
+}
+function doEmail(){var body=buildExport();
+  window.location.href="mailto:"+FEEDBACK_EMAIL+"?subject="+encodeURIComponent("Atlas roadmap feedback")+"&body="+encodeURIComponent(body);
+  document.getElementById('sendHint').textContent="Your email app should be opening. If nothing happened, use the copy button.";S._sent=true;save();}
+function doCopy(){var NL=String.fromCharCode(10);var text="To: "+FEEDBACK_EMAIL+NL+NL+buildExport();
+  copyText(text,function(){document.getElementById('sendHint').textContent="Copied! Now paste into a text or email to Othenon ("+FEEDBACK_EMAIL+").";S._sent=true;save();});}
+function copyText(t,ok){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fbcopy(t,ok);});}else fbcopy(t,ok);}
+function fbcopy(t,ok){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();try{document.execCommand('copy');ok&&ok();}catch(e){}document.body.removeChild(a);}
+
+function init(){
+  var gt=document.getElementById('goalTeen'),gp=document.getElementById('goalParent'),fo=document.getElementById('finOpen');
+  gt.value=S.goalTeen||"";gp.value=S.goalParent||"";fo.value=S.finOpen||"";
+  gt.addEventListener('input',function(e){S.goalTeen=e.target.value;save();renderSections();});
+  gp.addEventListener('input',function(e){S.goalParent=e.target.value;save();renderSections();});
+  fo.addEventListener('input',function(e){S.finOpen=e.target.value;save();});
+  var tb=document.getElementById('threadBtn');if(tb)tb.classList.toggle('on',!!S._thread);
+  paintTrack();
+  ['relief','return'].forEach(function(q){var v=S.fin&&S.fin[q];if(v){var map={relief:["relief","neutral","homework"],return:["yes","maybe","no"]}[q];var i=map.indexOf(v);if(i>-1){var bs=document.querySelectorAll('[data-fq="'+q+'"] button');if(bs[i])bs[i].classList.add('on');}}});
+  document.getElementById('foot').textContent="An early draft built to be argued with. Items flagged 'verify' are questions for a DSPS or DOR counselor, not answers this tool supplies. Your work saves automatically in this browser.";
+  if(S._introDismissed){var n=document.getElementById('introNote');if(n)n.classList.add('dismissed');}
+  if(S._secopen===undefined){S._secopen={dest:true};} // first load: destination open, rest collapsed (no first-section logged yet)
+  applySectionOpen();
+  renderSections();
+  watchScroll();
+  logEvent('load','');
+}
+init();
+</script>
+<button class="to-map" id="toMap" onclick="scrollTop()">&uarr; Map</button>
+</body>
+</html>
